@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI System Analyst Agent</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='70' font-size='75' text-anchor='middle' x='50'>🤖</text></svg>">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .card h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-section {
+            text-align: center;
+        }
+
+        .document-upload-section {
+            background: white;
+            border-radius: 15px;
+            padding: 4px 8px 4px 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+        }
+
+        .document-upload-section h2 {
+            color: #333;
+            font-size: 1.3rem;
+            margin-bottom: 4px;
+            text-align: center;
+            padding-left: 0;
+        }
+
+        .document-upload-section p {
+            font-size: 0.95rem;
+            margin-bottom: 0;
+            text-align: center;
+            padding-left: 0;
+        }
+
+        .upload-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .upload-title-section {
+            flex: 1;
+            min-width: 200px;
+            text-align: left;
+            margin-left: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .upload-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .upload-help {
+            position: relative;
+            display: inline-block;
+        }
+
+        .help-popup {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            padding: 20px;
+            min-width: 400px;
+            max-width: 500px;
+            z-index: 1000;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .help-trigger {
+            background: #4299e1;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 50%;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(66, 153, 225, 0.4);
+            width: 48px;
+            height: 48px;
+        }
+
+        .help-trigger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(66, 153, 225, 0.6);
+        }
+
+
+        .help-popup.show {
+            display: block;
+        }
+
+        .help-popup::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 8px solid white;
+        }
+
+        .project-selector-section {
+            background: white;
+            border-radius: 15px;
+            padding: 4px 8px 4px 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        .project-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .project-title-section {
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            margin-left: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .project-selector-section h3 {
+            color: #333;
+            margin-bottom: 4px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .project-selector-section p {
+            font-size: 0.95rem;
+            margin-bottom: 0;
+            text-align: center;
+            padding-left: 0;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 20px 0;
+        }
+
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .file-input-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .file-name {
+            margin-top: 6px;
+            color: #4a5568;
+            font-weight: 500;
+            display: none;
+        }
+
+        .upload-btn {
+            background: #48bb78;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
+            min-width: 140px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.6);
+        }
+
+        .upload-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            min-height: 400px;
+            max-height: 800px;
+            resize: vertical;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .chat-section::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(-45deg, transparent 30%, #a0aec0 30%, #a0aec0 40%, transparent 40%, transparent 60%, #a0aec0 60%, #a0aec0 70%, transparent 70%);
+            cursor: nw-resize;
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+        }
+
+        .chat-section:hover::after {
+            opacity: 1;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .chat-header h2 {
+            margin: 0;
+            color: #333;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            padding-left: 22px;
+        }
+
+        .chat-header h2 i {
+            position: absolute;
+            left: -15px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            overflow-y: auto;
+            background: #f7fafc;
+            min-height: 200px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .message.user {
+            background: #4299e1;
+            color: white;
+            margin-left: auto;
+            text-align: left;
+            width: auto;
+            max-width: 80%;
+            min-width: fit-content;
+        }
+
+        .message.agent {
+            background: white;
+            border: 1px solid #e2e8f0;
+            margin-right: auto;
+        }
+
+        .message-header {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .message-content {
+            line-height: 1.5;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .chat-input input:focus {
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .status-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+
+        .status-section h3 {
+            margin-bottom: 7px;
+            color: #333;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 7px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #f7fafc;
+        }
+
+        .status-item.success {
+            background: #f0fff4;
+            color: #22543d;
+        }
+
+        .status-item.error {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .status-item.info {
+            background: #ebf8ff;
+            color: #2a4365;
+        }
+
+        .status-item.info i {
+            color: #28a745;
+        }
+
+        .status-item.error i {
+            color: #dc3545;
+        }
+
+        .status-item.success i {
+            color: #28a745;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #4a5568;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .analysis-result {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .analysis-result h4 {
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .analysis-result p {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .analysis-result ul {
+            margin-left: 20px;
+        }
+
+        .analysis-result li {
+            margin-bottom: 5px;
+        }
+
+        .format-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: transparent;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .format-info h3 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .format-info p {
+            margin-bottom: 10px;
+            color: #4a5568;
+        }
+
+        .json-example {
+            background: #1a1a1a;
+            color: #e2e8f0;
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow: hidden;
+            border: 1px solid #333;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+
+        .code-header {
+            background: #2d2d2d;
+            padding: 10px 15px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-title {
+            color: #abb2bf;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid #555;
+            color: #abb2bf;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #333;
+            color: #e2e8f0;
+            border-color: #666;
+        }
+
+        .copy-btn.copied {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .json-example pre {
+            margin: 0;
+            padding: 20px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            text-align: left;
+            white-space: pre;
+            overflow-x: auto;
+            background: transparent;
+            color: inherit;
+        }
+
+        /* Подсветка синтаксиса JSON */
+        .json-example .json-key {
+            color: #61dafb;
+        }
+
+        .json-example .json-string {
+            color: #98c379;
+        }
+
+        .json-example .json-number {
+            color: #d19a66;
+        }
+
+        .json-example .json-boolean {
+            color: #c678dd;
+        }
+
+        .json-example .json-null {
+            color: #e06c75;
+        }
+
+        .json-example .json-punctuation {
+            color: #abb2bf;
+        }
+
+        .format-info ul {
+            margin: 15px 0;
+            padding-left: 20px;
+            text-align: left;
+        }
+
+        .format-info li {
+            margin-bottom: 8px;
+            color: #4a5568;
+            line-height: 1.5;
+        }
+
+        .format-info code {
+            background: #e2e8f0;
+            color: #4a5568;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .example-btn {
+            background: #4299e1;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 15px auto 0;
+            box-shadow: 0 4px 15px rgba(66, 153, 225, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .example-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(66, 153, 225, 0.6);
+        }
+
+        .current-project-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .current-project-info h3 {
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+
+        .project-selector {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 4px;
+        }
+
+        .project-dropdown {
+            width: 100%;
+            max-width: 600px;
+            padding: 12px 30px 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: white;
+            font-size: 1rem;
+            color: #4a5568;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a5568' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 16px;
+        }
+
+        .project-dropdown:hover {
+            border-color: #cbd5e0;
+        }
+
+        .project-dropdown:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+
+        .project-dropdown:hover {
+            border-color: #a0aec0;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .card, .document-upload-section, .project-selector-section {
+                padding: 20px;
+            }
+
+            .upload-header {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .upload-title-section {
+                text-align: center;
+                min-width: auto;
+                align-items: center;
+            }
+
+            .document-upload-section h2,
+            .document-upload-section p {
+                text-align: center;
+                padding-left: 0;
+            }
+
+            .project-header {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .project-title-section {
+                text-align: center;
+                min-width: auto;
+                align-items: center;
+            }
+
+            .project-selector-section h3,
+            .project-selector-section p {
+                text-align: center;
+            }
+
+            .project-selector-section h3 {
+                margin-left: 0;
+            }
+
+            .upload-controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .help-popup {
+                min-width: 300px;
+                max-width: 90vw;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .chat-section {
+                height: 400px;
+                min-height: 250px;
+                max-height: 500px;
+            }
+
+            .chat-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI System Analyst Agent</h1>
+            <p>Загружайте документы и задавайте вопросы для анализа бизнес-требований</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Секция загрузки документов -->
+            <div class="document-upload-section">
+                <div class="upload-header">
+                    <div class="upload-title-section">
+                <h2><i class="fas fa-upload"></i> Загрузка документа</h2>
+                <p>Загрузите JSON-файл с бизнес-требованиями для анализа</p>
+                    </div>
+                
+                    <div class="upload-controls">
+                <div class="file-input-wrapper">
+                    <input type="file" id="fileInput" class="file-input" accept=".json" />
+                    <button class="file-input-button">
+                        <i class="fas fa-file-upload"></i>
+                        Выбрать файл
+                    </button>
+                </div>
+                
+                <button class="upload-btn" id="uploadBtn" disabled>
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    Загрузить документ
+                </button>
+                
+                        <div class="upload-help">
+                            <button class="help-trigger" id="helpTrigger">
+                                <i class="fas fa-question-circle"></i>
+                            </button>
+                            <div class="help-popup" id="helpPopup">
+                    <h3><i class="fas fa-info-circle"></i> Формат JSON-файла</h3>
+                    <p><strong>Структура файла:</strong></p>
+                    <div class="json-example">
+                        <div class="code-header">
+                            <span class="code-title">Пример JSON-структуры</span>
+                            <button class="copy-btn" id="copyCodeBtn" title="Копировать код">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <pre id="jsonCode"><span class="json-punctuation">{</span>
+  <span class="json-key">"project_name"</span><span class="json-punctuation">:</span> <span class="json-string">"Название проекта"</span><span class="json-punctuation">,</span>
+  <span class="json-key">"requirements"</span><span class="json-punctuation">:</span> <span class="json-punctuation">[</span>
+    <span class="json-punctuation">{</span>
+      <span class="json-key">"id"</span><span class="json-punctuation">:</span> <span class="json-string">"BR-001"</span><span class="json-punctuation">,</span>
+      <span class="json-key">"title"</span><span class="json-punctuation">:</span> <span class="json-string">"Название требования"</span><span class="json-punctuation">,</span>
+      <span class="json-key">"description"</span><span class="json-punctuation">:</span> <span class="json-string">"Подробное описание требования"</span><span class="json-punctuation">,</span>
+      <span class="json-key">"stakeholders"</span><span class="json-punctuation">:</span> <span class="json-punctuation">[</span><span class="json-string">"Стейкхолдер 1"</span><span class="json-punctuation">,</span> <span class="json-string">"Стейкхолдер 2"</span><span class="json-punctuation">]</span><span class="json-punctuation">,</span>
+      <span class="json-key">"priority"</span><span class="json-punctuation">:</span> <span class="json-string">"High"</span> <span class="json-punctuation">//</span> или <span class="json-string">"Medium"</span><span class="json-punctuation">,</span> <span class="json-string">"Low"</span>
+    <span class="json-punctuation">}</span>
+  <span class="json-punctuation">]</span>
+<span class="json-punctuation">}</span></pre>
+                    </div>
+                    <p><strong>Обязательные поля:</strong></p>
+                                <ul style="margin-left: 0; padding-left: 20px;">
+                        <li><code>project_name</code> - название проекта (строка)</li>
+                        <li><code>requirements</code> - массив требований</li>
+                        <li><code>id</code> - уникальный ID требования</li>
+                        <li><code>title</code> - краткое название</li>
+                        <li><code>description</code> - подробное описание</li>
+                        <li><code>stakeholders</code> - массив заинтересованных лиц</li>
+                        <li><code>priority</code> - приоритет (High/Medium/Low)</li>
+                    </ul>
+                    <button class="example-btn" id="loadExampleBtn">
+                        <i class="fas fa-download"></i>
+                        Загрузить пример файла
+                    </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="file-name" id="fileName"></div>
+                
+                <div class="loading" id="uploadLoading">
+                    <div class="spinner"></div>
+                    Загрузка документа...
+                </div>
+            </div>
+
+            <!-- Секция выбора проекта -->
+            <div class="project-selector-section">
+                <div class="project-header">
+                    <div class="project-title-section">
+                        <h3><i class="fas fa-project-diagram"></i> Выбор проекта</h3>
+                        <p>Выберите проект для анализа требований</p>
+                    </div>
+                    <div class="project-selector">
+                        <select id="projectSelector" class="project-dropdown">
+                            <option value="">Выберите проект...</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Секция чата -->
+            <div class="card">
+                <div class="chat-header">
+                    <h2><i class="fas fa-comments"></i> Чат с агентом</h2>
+                </div>
+                
+                <div class="chat-section">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message agent">
+                            <div class="message-header">AI Agent</div>
+                            <div class="message-content">
+                                Привет! Я готов помочь вам проанализировать бизнес-требования. 
+                                Сначала загрузите документ, а затем задавайте вопросы.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Введите ваш вопрос..." />
+                        <button class="send-btn" id="sendBtn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="loading" id="chatLoading">
+                        <div class="spinner"></div>
+                        Агент думает...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Секция статуса -->
+        <div class="status-section">
+            <h3><i class="fas fa-info-circle"></i> Статус системы</h3>
+            <div class="status-item info">
+                <i class="fas fa-check-circle"></i>
+                <span>API сервер работает</span>
+            </div>
+            <div class="status-item" id="documentStatus">
+                <i class="fas fa-file"></i>
+                <span>Документ не загружен</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Элементы DOM
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadLoading = document.getElementById('uploadLoading');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatLoading = document.getElementById('chatLoading');
+        const documentStatus = document.getElementById('documentStatus');
+        const projectSelector = document.getElementById('projectSelector');
+        const loadExampleBtn = document.getElementById('loadExampleBtn');
+        const copyCodeBtn = document.getElementById('copyCodeBtn');
+        const helpTrigger = document.getElementById('helpTrigger');
+        const helpPopup = document.getElementById('helpPopup');
+
+        let selectedFile = null;
+
+        // Обработка всплывающего окна подсказки
+        helpTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            helpPopup.classList.toggle('show');
+        });
+
+        // Закрытие всплывающего окна при клике вне его
+        document.addEventListener('click', function(e) {
+            if (!helpPopup.contains(e.target) && !helpTrigger.contains(e.target)) {
+                helpPopup.classList.remove('show');
+            }
+        });
+
+        // Обработка выбора файла
+        fileInput.addEventListener('change', function(e) {
+            selectedFile = e.target.files[0];
+            if (selectedFile) {
+                fileName.textContent = `Выбран файл: ${selectedFile.name}`;
+                uploadBtn.disabled = false;
+            } else {
+                fileName.textContent = '';
+                uploadBtn.disabled = true;
+            }
+        });
+
+        // Загрузка документа
+        uploadBtn.addEventListener('click', async function() {
+            if (!selectedFile) return;
+
+            uploadBtn.disabled = true;
+            uploadLoading.style.display = 'block';
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch('/api/upload-document', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    addMessage('agent', `Документ "${result.project_name}" успешно загружен! Обработано ${result.requirements_count} требований.`);
+                    updateDocumentStatus(true, result.project_name);
+                    
+                    // Обновляем список проектов
+                    await updateProjectsList();
+                } else {
+                    addMessage('agent', `Ошибка загрузки: ${result.detail}`);
+                    updateDocumentStatus(false);
+                }
+            } catch (error) {
+                addMessage('agent', `Ошибка: ${error.message}`);
+                updateDocumentStatus(false);
+            } finally {
+                uploadBtn.disabled = false;
+                uploadLoading.style.display = 'none';
+            }
+        });
+
+        // Отправка сообщения в чат
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            addMessage('user', message);
+            chatInput.value = '';
+            sendBtn.disabled = true;
+            chatLoading.style.display = 'block';
+
+            try {
+                const selectedProject = projectSelector.value;
+                const requestBody = { question: message };
+                
+                // Добавляем проект если он выбран
+                if (selectedProject) {
+                    requestBody.project_name = selectedProject;
+                }
+
+                const response = await fetch('/api/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    displayAnalysisResult(result);
+                } else {
+                    addMessage('agent', `Ошибка: ${result.detail}`);
+                }
+            } catch (error) {
+                addMessage('agent', `Ошибка: ${error.message}`);
+            } finally {
+                sendBtn.disabled = false;
+                chatLoading.style.display = 'none';
+            }
+        }
+
+        // Обработчики событий для чата
+        sendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Обработчик переключения проекта
+        projectSelector.addEventListener('change', function(e) {
+            const selectedProject = e.target.value;
+            if (selectedProject) {
+                switchProject(selectedProject);
+            }
+        });
+
+        // Добавление сообщения в чат
+        function addMessage(sender, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'message-header';
+            headerDiv.textContent = sender === 'user' ? 'Вы' : 'AI Agent';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = content;
+            
+            messageDiv.appendChild(headerDiv);
+            messageDiv.appendChild(contentDiv);
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Отображение результата анализа
+        function displayAnalysisResult(result) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message agent';
+            
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'message-header';
+            headerDiv.textContent = 'AI Agent';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            // Проверяем тип ответа и отображаем соответствующий контент
+            const responseType = result.response_type || 'analysis';
+            const projectName = result.project_name || 'Unknown';
+            const content = result.content || {};
+            
+            switch(responseType) {
+                case 'analysis':
+                    displayAnalysisResponse(content, projectName, contentDiv);
+                    break;
+                case 'question_answer':
+                    displayQuestionAnswerResponse(content, projectName, contentDiv);
+                    break;
+                case 'summary':
+                    displaySummaryResponse(content, projectName, contentDiv);
+                    break;
+                case 'specific_requirement':
+                    displaySpecificRequirementResponse(content, projectName, contentDiv);
+                    break;
+                case 'all_requirements_analysis':
+                case 'all_requirements':
+                    displayAllRequirementsResponse(content, projectName, contentDiv);
+                    break;
+                case 'non_question':
+                    displayNonQuestionResponse(content, projectName, contentDiv);
+                    break;
+                case 'error':
+                    displayErrorResponse(content, projectName, contentDiv);
+                    break;
+                default:
+                    // Fallback для старых форматов
+                    displayLegacyResponse(result, contentDiv);
+            }
+            
+            // Добавляем предложения по развитию темы
+            if (content.topic_suggestions) {
+                addTopicSuggestions(contentDiv, content.topic_suggestions);
+            }
+            
+            messageDiv.appendChild(headerDiv);
+            messageDiv.appendChild(contentDiv);
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Отображение ответа на анализ
+        function displayAnalysisResponse(content, projectName, container) {
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = 'analysis-result';
+            summaryDiv.innerHTML = `
+                <h4>📋 Резюме анализа</h4>
+                <p><strong>Проект:</strong> ${projectName}</p>
+                <p>${content.summary || 'Анализ выполнен'}</p>
+            `;
+            container.appendChild(summaryDiv);
+            
+            if (content.analysis_results && content.analysis_results.length > 0) {
+                content.analysis_results.forEach(analysis => {
+                    const analysisDiv = document.createElement('div');
+                    analysisDiv.className = 'analysis-result';
+                    analysisDiv.innerHTML = `
+                        <h4>🔍 Анализ требования ${analysis.requirement_id}</h4>
+                        <p><strong>Анализ:</strong> ${analysis.analysis}</p>
+                        
+                        ${analysis.questions && analysis.questions.length > 0 ? `
+                            <p><strong>Вопросы к стейкхолдерам:</strong></p>
+                            <ul>
+                                ${analysis.questions.map(q => `<li>${q}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+                        
+                        ${analysis.suggested_acceptance_criteria && analysis.suggested_acceptance_criteria.length > 0 ? `
+                            <p><strong>Предложенные критерии приемки:</strong></p>
+                            <ul>
+                                ${analysis.suggested_acceptance_criteria.map(c => `<li>${c}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+                    `;
+                    container.appendChild(analysisDiv);
+                });
+            }
+            
+            // Добавляем кнопку скачивания JSON
+            addDownloadButton(container, { response_type: 'analysis', project_name: projectName, content: content }, 'analysis');
+        }
+        
+        // Отображение ответа на вопрос
+        function displayQuestionAnswerResponse(content, projectName, container) {
+            const answerDiv = document.createElement('div');
+            answerDiv.className = 'analysis-result';
+            
+            const confidenceIcon = content.confidence === 'High' ? '🟢' : 
+                                 content.confidence === 'Medium' ? '🟡' : '🔴';
+            
+            answerDiv.innerHTML = `
+                <h4>💬 Ответ на вопрос</h4>
+                <p><strong>Проект:</strong> ${projectName}</p>
+                <p><strong>Вопрос:</strong> ${content.question}</p>
+                <p><strong>Ответ:</strong> ${content.answer}</p>
+                <p><strong>Уверенность:</strong> ${confidenceIcon} ${content.confidence}</p>
+            `;
+            container.appendChild(answerDiv);
+            
+            // Добавляем кнопку скачивания JSON
+            addDownloadButton(container, { response_type: 'question_answer', project_name: projectName, content: content }, 'question_answer');
+        }
+        
+        
+        // Отображение резюме
+        function displaySummaryResponse(content, projectName, container) {
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = 'analysis-result';
+            summaryDiv.innerHTML = `
+                <h4>📝 Резюме проекта</h4>
+                <p><strong>Проект:</strong> ${projectName}</p>
+                <p><strong>Краткое описание:</strong> ${content.summary}</p>
+                
+                ${content.key_points && content.key_points.length > 0 ? `
+                    <p><strong>Ключевые моменты:</strong></p>
+                    <ul>
+                        ${content.key_points.map(kp => `<li>${kp}</li>`).join('')}
+                    </ul>
+                ` : ''}
+                
+                ${content.main_issues && content.main_issues.length > 0 ? `
+                    <p><strong>Основные проблемы:</strong></p>
+                    <ul>
+                        ${content.main_issues.map(mi => `<li>${mi}</li>`).join('')}
+                    </ul>
+                ` : ''}
+                
+                ${content.recommendations && content.recommendations.length > 0 ? `
+                    <p><strong>Рекомендации:</strong></p>
+                    <ul>
+                        ${content.recommendations.map(r => `<li>${r}</li>`).join('')}
+                    </ul>
+                ` : ''}
+            `;
+            container.appendChild(summaryDiv);
+            
+            // Добавляем кнопку скачивания JSON
+            addDownloadButton(container, { response_type: 'summary', project_name: projectName, content: content }, 'summary');
+        }
+        
+        // Отображение конкретного требования
+        function displaySpecificRequirementResponse(content, projectName, container) {
+            const requirementDiv = document.createElement('div');
+            requirementDiv.className = 'analysis-result';
+            requirementDiv.innerHTML = `
+                <h4>🎯 Анализ требования ${content.requirement_id}</h4>
+                <p><strong>Проект:</strong> ${projectName}</p>
+                <p><strong>Название:</strong> ${content.requirement_title}</p>
+                <p><strong>Детальный анализ:</strong> ${content.detailed_analysis}</p>
+                
+                ${content.strengths && content.strengths.length > 0 ? `
+                    <p><strong>Сильные стороны:</strong></p>
+                    <ul>
+                        ${content.strengths.map(s => `<li>✅ ${s}</li>`).join('')}
+                    </ul>
+                ` : ''}
+                
+                ${content.weaknesses && content.weaknesses.length > 0 ? `
+                    <p><strong>Слабые стороны:</strong></p>
+                    <ul>
+                        ${content.weaknesses.map(w => `<li>⚠️ ${w}</li>`).join('')}
+                    </ul>
+                ` : ''}
+                
+                ${content.improvement_suggestions && content.improvement_suggestions.length > 0 ? `
+                    <p><strong>Предложения по улучшению:</strong></p>
+                    <ul>
+                        ${content.improvement_suggestions.map(i => `<li>💡 ${i}</li>`).join('')}
+                    </ul>
+                ` : ''}
+                
+                ${content.acceptance_criteria && content.acceptance_criteria.length > 0 ? `
+                    <p><strong>Критерии приемки:</strong></p>
+                    <ul>
+                        ${content.acceptance_criteria.map(ac => `<li>✓ ${ac}</li>`).join('')}
+                    </ul>
+                ` : ''}
+            `;
+            container.appendChild(requirementDiv);
+            
+            // Добавляем кнопку скачивания JSON
+            addDownloadButton(container, { response_type: 'specific_requirement', project_name: projectName, content: content }, 'specific_requirement');
+        }
+        
+        // Отображение ошибки
+        function displayErrorResponse(content, projectName, container) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'analysis-result';
+            errorDiv.style.borderLeftColor = '#e53e3e';
+            errorDiv.innerHTML = `
+                <h4>❌ Ошибка обработки</h4>
+                <p><strong>Проект:</strong> ${projectName}</p>
+                <p><strong>Ошибка:</strong> ${content.error}</p>
+                ${content.question ? `<p><strong>Вопрос:</strong> ${content.question}</p>` : ''}
+            `;
+            container.appendChild(errorDiv);
+            
+            // Добавляем кнопку скачивания JSON
+            addDownloadButton(container, { response_type: 'error', project_name: projectName, content: content }, 'error');
+        }
+        
+        // Отображение анализа всех требований
+        function displayAllRequirementsResponse(content, projectName, container) {
+            const allRequirementsDiv = document.createElement('div');
+            allRequirementsDiv.className = 'analysis-result';
+            allRequirementsDiv.style.borderLeftColor = '#38a169';
+            
+            // Проверяем разные возможные структуры данных
+            const requirements = content.requirements || content.analysis_results || [];
+            const summary = content.summary || '';
+            
+            let requirementsHtml = `
+                <h4>📋 Анализ всех требований</h4>
+                <p><strong>Проект:</strong> ${projectName}</p>
+                <p><strong>Найдено требований:</strong> ${requirements.length}</p>
+            `;
+            
+            if (summary) {
+                requirementsHtml += `<p><strong>Резюме:</strong> ${summary}</p>`;
+            }
+            
+            if (requirements && requirements.length > 0) {
+                requirementsHtml += '<div style="margin-top: 20px;">';
+                
+                requirements.forEach((req, index) => {
+                    requirementsHtml += `
+                        <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                            <h5 style="color: #2d3748; margin: 0 0 10px 0;">
+                                ${req.requirement_id || `Требование ${index + 1}`}: ${req.requirement_title || 'Без названия'}
+                            </h5>
+                            <p style="margin: 0 0 10px 0; color: #4a5568;">
+                                <strong>Описание:</strong> ${req.analysis || req.detailed_analysis || req.description || 'Описание отсутствует'}
+                            </p>
+                            
+                            ${req.questions && req.questions.length > 0 ? `
+                                <div style="margin: 10px 0;">
+                                    <strong style="color: #3182ce;">❓ Вопросы к стейкхолдерам:</strong>
+                                    <ul style="margin: 5px 0; padding-left: 20px;">
+                                        ${req.questions.map(question => `<li>${question}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                            
+                            ${req.suggested_acceptance_criteria && req.suggested_acceptance_criteria.length > 0 ? `
+                                <div style="margin: 10px 0;">
+                                    <strong style="color: #805ad5;">🎯 Предложенные критерии приемки:</strong>
+                                    <ul style="margin: 5px 0; padding-left: 20px;">
+                                        ${req.suggested_acceptance_criteria.map(criteria => `<li>${criteria}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                            
+                            ${req.strengths && req.strengths.length > 0 ? `
+                                <div style="margin: 10px 0;">
+                                    <strong style="color: #38a169;">✅ Сильные стороны:</strong>
+                                    <ul style="margin: 5px 0; padding-left: 20px;">
+                                        ${req.strengths.map(strength => `<li>${strength}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                            
+                            ${req.weaknesses && req.weaknesses.length > 0 ? `
+                                <div style="margin: 10px 0;">
+                                    <strong style="color: #e53e3e;">⚠️ Слабые стороны:</strong>
+                                    <ul style="margin: 5px 0; padding-left: 20px;">
+                                        ${req.weaknesses.map(weakness => `<li>${weakness}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                            
+                            ${req.improvement_suggestions && req.improvement_suggestions.length > 0 ? `
+                                <div style="margin: 10px 0;">
+                                    <strong style="color: #3182ce;">💡 Предложения по улучшению:</strong>
+                                    <ul style="margin: 5px 0; padding-left: 20px;">
+                                        ${req.improvement_suggestions.map(suggestion => `<li>${suggestion}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                            
+                            ${req.acceptance_criteria && req.acceptance_criteria.length > 0 ? `
+                                <div style="margin: 10px 0;">
+                                    <strong style="color: #805ad5;">🎯 Критерии приемки:</strong>
+                                    <ul style="margin: 5px 0; padding-left: 20px;">
+                                        ${req.acceptance_criteria.map(criteria => `<li>${criteria}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+                
+                requirementsHtml += '</div>';
+            } else {
+                requirementsHtml += '<p style="color: #718096; font-style: italic;">Требования не найдены.</p>';
+            }
+            
+            allRequirementsDiv.innerHTML = requirementsHtml;
+            container.appendChild(allRequirementsDiv);
+            
+            // Добавляем кнопку скачивания JSON
+            addDownloadButton(container, { response_type: 'all_requirements_analysis', project_name: projectName, content: content }, 'all_requirements_analysis');
+        }
+        
+        // Отображение ответа на не-вопросы (приветствия, общение)
+        function displayNonQuestionResponse(content, projectName, container) {
+            const nonQuestionDiv = document.createElement('div');
+            nonQuestionDiv.className = 'analysis-result';
+            nonQuestionDiv.style.borderLeftColor = '#4299e1';
+            nonQuestionDiv.innerHTML = `
+                <h4>AI Agent</h4>
+                <p><strong>Проект:</strong> ${projectName}</p>
+                <p>${content.message || 'Я готов помочь вам проанализировать бизнес-требования.'}</p>
+                ${content.suggestion ? `<div style="margin-top: 15px; padding: 10px; background: #f7fafc; border-radius: 8px; border-left: 4px solid #4299e1;">
+                    <strong>💡 Совет:</strong> ${content.suggestion}
+                </div>` : ''}
+            `;
+            container.appendChild(nonQuestionDiv);
+            
+            // Добавляем кнопку скачивания JSON
+            addDownloadButton(container, { response_type: 'non_question', project_name: projectName, content: content }, 'non_question');
+        }
+        
+        // Fallback для старых форматов
+        function displayLegacyResponse(result, container) {
+            const legacyDiv = document.createElement('div');
+            legacyDiv.className = 'analysis-result';
+            legacyDiv.innerHTML = `
+                <h4>📋 Результат анализа</h4>
+                <p><strong>Проект:</strong> ${result.project_name || 'Unknown'}</p>
+                <p>${result.summary || 'Анализ выполнен'}</p>
+            `;
+            container.appendChild(legacyDiv);
+            
+            // Добавляем кнопку скачивания JSON
+            addDownloadButton(container, result, 'legacy');
+        }
+        
+        // Функция для скачивания JSON ответа
+        function downloadJsonResponse(responseData, responseType) {
+            // Добавляем дополнительные данные к ответу
+            const enhancedResponse = {
+                ...responseData,
+                timestamp: new Date().toISOString(),
+                response_id: generateResponseId(),
+                system_info: {
+                    version: "1.0.0",
+                    agent_type: "System Analyst AI Agent",
+                    response_format: "enhanced_json"
+                },
+                metadata: {
+                    response_type: responseType,
+                    download_timestamp: new Date().toISOString(),
+                    user_agent: navigator.userAgent
+                }
+            };
+            
+            // Создаем JSON строку
+            const jsonString = JSON.stringify(enhancedResponse, null, 2);
+            
+            // Создаем blob и скачиваем файл
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `agent_response_${responseType}_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // Генерация уникального ID ответа
+        function generateResponseId() {
+            return 'resp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+        
+        // Функция для добавления кнопки скачивания к контейнеру
+        function addDownloadButton(container, responseData, responseType) {
+            const downloadDiv = document.createElement('div');
+            downloadDiv.style.marginTop = '15px';
+            downloadDiv.style.textAlign = 'right';
+            
+            const downloadBtn = document.createElement('button');
+            downloadBtn.className = 'download-btn';
+            downloadBtn.innerHTML = '<i class="fas fa-download"></i> Скачать JSON';
+            downloadBtn.style.cssText = `
+                background: #48bb78;
+                color: white;
+                border: none;
+                padding: 8px 16px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 0.9rem;
+                transition: all 0.3s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+            `;
+            
+            downloadBtn.addEventListener('mouseenter', function() {
+                this.style.background = '#38a169';
+                this.style.transform = 'translateY(-1px)';
+            });
+            
+            downloadBtn.addEventListener('mouseleave', function() {
+                this.style.background = '#48bb78';
+                this.style.transform = 'translateY(0)';
+            });
+            
+            downloadBtn.addEventListener('click', function() {
+                downloadJsonResponse(responseData, responseType);
+            });
+            
+            downloadDiv.appendChild(downloadBtn);
+            container.appendChild(downloadDiv);
+        }
+        
+        // Функция для добавления предложений по развитию темы
+        function addTopicSuggestions(container, topicSuggestions) {
+            if (!topicSuggestions || topicSuggestions.length === 0) return;
+            
+            const suggestionsDiv = document.createElement('div');
+            suggestionsDiv.style.marginTop = '20px';
+            suggestionsDiv.style.padding = '15px';
+            suggestionsDiv.style.background = '#f8fafc';
+            suggestionsDiv.style.borderRadius = '8px';
+            suggestionsDiv.style.border = '1px solid #e2e8f0';
+            
+            const titleDiv = document.createElement('div');
+            titleDiv.innerHTML = '<h4 style="margin: 0 0 10px 0; color: #2d3748; font-size: 1rem;">💡 Хотите развить тему?</h4>';
+            suggestionsDiv.appendChild(titleDiv);
+            
+            const buttonsDiv = document.createElement('div');
+            buttonsDiv.style.display = 'flex';
+            buttonsDiv.style.flexDirection = 'column';
+            buttonsDiv.style.gap = '8px';
+            
+            topicSuggestions.forEach(suggestion => {
+                const suggestionBtn = document.createElement('button');
+                suggestionBtn.textContent = suggestion;
+                suggestionBtn.style.cssText = `
+                    background: white;
+                    color: #4299e1;
+                    border: 1px solid #4299e1;
+                    padding: 8px 12px;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    font-size: 0.9rem;
+                    transition: all 0.3s ease;
+                    text-align: left;
+                    word-wrap: break-word;
+                `;
+                
+                suggestionBtn.addEventListener('mouseenter', function() {
+                    this.style.background = '#4299e1';
+                    this.style.color = 'white';
+                });
+                
+                suggestionBtn.addEventListener('mouseleave', function() {
+                    this.style.background = 'white';
+                    this.style.color = '#4299e1';
+                });
+                
+                suggestionBtn.addEventListener('click', function() {
+                    // Устанавливаем текст в поле ввода и отправляем сообщение
+                    chatInput.value = suggestion;
+                    sendMessage();
+                });
+                
+                buttonsDiv.appendChild(suggestionBtn);
+            });
+            
+            suggestionsDiv.appendChild(buttonsDiv);
+            container.appendChild(suggestionsDiv);
+        }
+
+        // Обновление статуса документа
+        function updateDocumentStatus(success, projectName = '') {
+            const statusIcon = document.querySelector('#documentStatus i');
+            const statusText = document.querySelector('#documentStatus span');
+            
+            if (success) {
+                documentStatus.className = 'status-item success';
+                statusIcon.className = 'fas fa-check-circle';
+                statusText.textContent = `Документ загружен: ${projectName}`;
+                
+                // Обновляем выбранный проект в селекторе
+                updateProjectSelector(projectName);
+            } else {
+                documentStatus.className = 'status-item error';
+                statusIcon.className = 'fas fa-exclamation-circle';
+                statusText.textContent = 'Ошибка загрузки документа';
+            }
+        }
+
+        // Обновление статуса API сервера
+        function updateApiStatus(success) {
+            const apiStatusItem = document.querySelector('.status-item.info');
+            const apiStatusIcon = apiStatusItem.querySelector('i');
+            const apiStatusText = apiStatusItem.querySelector('span');
+            
+            if (success) {
+                apiStatusItem.className = 'status-item success';
+                apiStatusIcon.className = 'fas fa-check-circle';
+                apiStatusText.textContent = 'API сервер работает';
+            } else {
+                apiStatusItem.className = 'status-item error';
+                apiStatusIcon.className = 'fas fa-times-circle';
+                apiStatusText.textContent = 'API сервер недоступен';
+            }
+        }
+
+        // Обновление списка проектов в выпадающем списке
+        function updateProjectSelector(projects) {
+            projectSelector.innerHTML = '<option value="">Выберите проект...</option>';
+            
+            projects.forEach(project => {
+                const option = document.createElement('option');
+                option.value = project;
+                option.textContent = project;
+                projectSelector.appendChild(option);
+            });
+        }
+
+        // Обновление выбранного проекта в селекторе
+        function updateProjectSelector(projectName) {
+            if (projectName) {
+                projectSelector.value = projectName;
+            } else {
+                projectSelector.value = '';
+            }
+        }
+
+        // Обновление списка проектов
+        async function updateProjectsList() {
+            try {
+                const response = await fetch('/api/status');
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Очищаем текущие опции
+                    projectSelector.innerHTML = '<option value="">Выберите проект...</option>';
+                    
+                    // Добавляем проекты из списка
+                    data.loaded_projects.forEach(project => {
+                        const option = document.createElement('option');
+                        option.value = project;
+                        option.textContent = project;
+                        projectSelector.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Ошибка обновления списка проектов:', error);
+            }
+        }
+
+
+        // Переключение проекта
+        async function switchProject(projectName) {
+            try {
+                const response = await fetch('/api/switch-project', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ project_name: projectName })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    updateProjectSelector(projectName);
+                    addMessage('agent', `Переключились на проект: ${projectName}`);
+                } else {
+                    addMessage('agent', `Ошибка переключения: ${result.detail}`);
+                }
+            } catch (error) {
+                addMessage('agent', `Ошибка: ${error.message}`);
+            }
+        }
+
+        // Копирование кода
+        copyCodeBtn.addEventListener('click', async function() {
+            const jsonCode = document.getElementById('jsonCode');
+            const textToCopy = jsonCode.textContent || jsonCode.innerText;
+            
+            try {
+                await navigator.clipboard.writeText(textToCopy);
+                copyCodeBtn.classList.add('copied');
+                copyCodeBtn.innerHTML = '<i class="fas fa-check"></i>';
+                
+                setTimeout(() => {
+                    copyCodeBtn.classList.remove('copied');
+                    copyCodeBtn.innerHTML = '<i class="fas fa-copy"></i>';
+                }, 2000);
+            } catch (err) {
+                console.error('Ошибка копирования:', err);
+                // Fallback для старых браузеров
+                const textArea = document.createElement('textarea');
+                textArea.value = textToCopy;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                copyCodeBtn.classList.add('copied');
+                copyCodeBtn.innerHTML = '<i class="fas fa-check"></i>';
+                
+                setTimeout(() => {
+                    copyCodeBtn.classList.remove('copied');
+                    copyCodeBtn.innerHTML = '<i class="fas fa-copy"></i>';
+                }, 2000);
+            }
+        });
+
+        // Загрузка примера файла
+        loadExampleBtn.addEventListener('click', function() {
+            const exampleData = {
+                "project_name": "Система управления заказами",
+                "requirements": [
+                    {
+                        "id": "BR-001",
+                        "title": "Регистрация пользователей",
+                        "description": "Система должна позволять пользователям регистрироваться с указанием email, пароля и личной информации",
+                        "stakeholders": ["Администратор", "Пользователь"],
+                        "priority": "High"
+                    },
+                    {
+                        "id": "BR-002", 
+                        "title": "Создание заказа",
+                        "description": "Пользователи должны иметь возможность создавать заказы, выбирая товары из каталога и указывая количество",
+                        "stakeholders": ["Пользователь", "Менеджер по продажам"],
+                        "priority": "High"
+                    },
+                    {
+                        "id": "BR-003",
+                        "title": "Отслеживание статуса заказа",
+                        "description": "Система должна показывать текущий статус заказа и историю его изменений",
+                        "stakeholders": ["Пользователь", "Курьер", "Менеджер склада"],
+                        "priority": "Medium"
+                    },
+                    {
+                        "id": "BR-004",
+                        "title": "Уведомления",
+                        "description": "Система должна отправлять уведомления пользователям об изменении статуса заказа",
+                        "stakeholders": ["Пользователь", "Системный администратор"],
+                        "priority": "Medium"
+                    }
+                ]
+            };
+
+            // Создаем Blob с JSON данными
+            const blob = new Blob([JSON.stringify(exampleData, null, 2)], { type: 'application/json' });
+            
+            // Создаем ссылку для скачивания
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'example_requirements.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            addMessage('agent', 'Пример файла загружен! Теперь вы можете использовать его как шаблон для создания собственных требований.');
+        });
+
+        // Проверка статуса API при загрузке страницы
+        window.addEventListener('load', async function() {
+            try {
+                const response = await fetch('/api/status');
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('API сервер работает');
+                    
+                    // Обновляем статус API сервера
+                    updateApiStatus(true);
+                    
+                    // Обновляем список проектов
+                    updateProjectsList();
+                    
+                    // Обновляем выбранный проект в селекторе если он есть
+                    if (data.current_project) {
+                        updateProjectSelector(data.current_project);
+                    }
+                } else {
+                    updateApiStatus(false);
+                }
+            } catch (error) {
+                console.error('Ошибка подключения к API:', error);
+                updateApiStatus(false);
+            }
+        });
+    </script>
+</body>
+</html>

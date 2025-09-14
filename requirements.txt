@@ -1,0 +1,30 @@
+# Основные зависимости LangChain
+langchain>=0.3.0
+langchain-community>=0.3.0
+langchain-groq>=0.2.0
+langchain-text-splitters>=0.3.0
+
+# Векторная база данных
+chromadb>=0.5.0
+
+# Веб-фреймворк для создания API
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+
+# Для работы с переменными окружения
+python-dotenv>=1.0.1
+
+# Для валидации данных
+pydantic>=2.7.0
+
+# Токенайзер (не нужен для Groq)
+# tiktoken>=0.7.0
+
+# Для работы загрузки файлов (FastAPI Form/File)
+python-multipart>=0.0.9
+
+# Альтернативы для embeddings и LLM
+sentence-transformers>=2.2.0
+transformers>=4.30.0
+torch>=2.0.0
+langchain-huggingface>=0.1.0
